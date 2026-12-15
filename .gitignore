@@ -1,0 +1,12 @@
+node_modules/
+renders/
+.DS_Store
+*.mp4
+*.h264
+*.mov
+*.webm
+*.gif
+*.jpg
+*.jpeg
+*.png
+*.webp

@@ -1,0 +1,11 @@
+{
+  "name": "berlin-flythrough",
+  "private": true,
+  "scripts": {
+    "mp4": "node render.cjs mp4",
+    "gif": "node render.cjs gif"
+  },
+  "devDependencies": {
+    "playwright": "^1.51.1"
+  }
+}
