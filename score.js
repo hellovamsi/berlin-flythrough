@@ -1,6 +1,6 @@
 // Spree variations. Synthesized stereo soundtrack, shared by Node and the browser worker.
 // All cues run on the camera clock. Render the whole piece before slicing any excerpt.
-function compose(rate = 44100) {
+function compose(rate = 44100, { record, events } = {}) {
   const N = 94 * rate;
   const left = new Float32Array(N), right = new Float32Array(N);
   const { sin, exp, tanh, min, max, floor, PI } = Math;
@@ -98,6 +98,7 @@ function compose(rate = 44100) {
   }
 
   function play(type, time, key, length, volume, pan=0, release=.025) {
+    record?.({type,time,key,length,volume,pan,release,seed:bank.has(type+key)?undefined:seed});
     const data=sample(type,key);
     const start=Math.round(time*rate), count=min(data.length,Math.round(length*rate),N-start);
     const l=volume*Math.sqrt(1-pan), r=volume*Math.sqrt(1+pan);
@@ -108,132 +109,147 @@ function compose(rate = 44100) {
     }
   }
 
-  // I. Morning, 90 BPM in 3/4. Broken chords under a right-hand melody.
-  const harmony=[
-    [38,45,53,57,62],[34,41,53,58,62],[41,48,53,57,60],[36,43,52,55,60],
-    [31,43,50,58,62],[38,45,53,57,62],[33,40,52,55,61],[33,45,52,57,61],
-    [38,45,53,57,62],[36,43,52,55,60],[34,41,53,58,62],[41,48,53,57,60],
-    [31,43,50,58,62],[33,40,52,57,61],[38,45,53,57,62],[36,43,52,55,60]
-  ];
-  // Melody durations in eighth notes.
-  const theme=[
-    [[69,2],[74,3],[76,1]],[[77,3],[76,1],[74,2]],[[72,2],[69,2],[65,2]],[[67,4],[64,2]],
-    [[65,1],[67,1],[70,2],[74,2]],[[69,3],[65,1],[62,2]],[[64,2],[67,1],[69,1],[73,2]],[[76,4],[73,2]],
-    [[74,2],[81,3],[79,1]],[[79,2],[76,2],[72,2]],[[74,1],[76,1],[77,3],[74,1]],[[72,3],[69,1],[65,2]],
-    [[67,2],[70,2],[74,2]],[[76,1],[74,1],[73,2],[69,2]],[[74,4],[77,2]],[[76,3],[72,2],[67,1]]
-  ];
-  for (let b=0;b<16;b++){
-    const at=b*2, chord=harmony[b];
-    play('piano',at,chord[0],2.65,.18,-.23,.56);
-    [1,2,3,4,3].forEach((index,k)=>{
-      play('piano',at+(k+1)/3+.005*noise(),chord[index],1.53,.087+.014*noise(),-.2,.41);
-    });
-    let pos=0;
-    for (const [note,len] of theme[b]) {
-      const t=at+pos/3+.012;
-      play('piano',t,note,len/3+.77,.234+.018*noise(),.16,.41);
-      if (b>=8) play('strings',t,note,len/3+.31,.066,.38,.28);
-      pos+=len;
-    }
-    for (const [j,idx] of [0,2,3].entries()){
-      play('strings',at,chord[idx],2.56,b<3?.042:.076,[-.25,.4,-.54][j],.53);
-    }
-  }
-
-  // II. Evening, 120 BPM. Syncopated bass and melodic synth-pop in F.
-  const pop=[
-    [34,58,62,65,69],[36,55,60,64,67],[33,57,60,64,69],[38,57,62,65,69],
-    [34,58,62,65,69],[36,55,60,64,67],[41,57,60,65,69],[38,57,62,65,69]
-  ];
-  const hook=[
-    [77,0,77,74,0,72,74,0],[76,0,72,0,0,67,72,76],
-    [0,76,77,76,72,0,69,0],[74,0,0,69,0,72,74,76],
-    [77,0,77,74,0,72,74,0],[79,0,76,0,72,0,67,0],
-    [69,72,77,0,0,76,72,0],[74,0,0,0,69,0,72,76]
-  ];
-  function drums(t,step,drive){
-    const len=drive?1/3:.5;
-    if(drive) play('hard',t,step,.333,.34,0,.033);
-    else play('kick',t,0,.46,.39);
-    play('hat',t+len/2,1,len*.46,drive?.105:.084,.32);
-    play('hat',t+len*.75,0,.072,.041,-.38);
-  }
-  for(let b=0;b<16;b++){
-    const at=32+2*b, chord=pop[b%8];
-    if (b%8===0) play('crash',at,0,1.9,.16,-.18);
-    for(let k=0;k<4;k++){
-      const t=at+.5*k;
-      if (b<15||k===0) drums(t,k,false);
-      if(k%2===1){
-        play('snare',t,0,.37,.31);
-        play('snare',t+.013,0,.25,.21,-.45);
-        play('snare',t+.026,0,.19,.15,.5);
-      }
-      for(let j=1;j<5;j++){
-        play('pad',t+.036,chord[j],.46,.067,j%2?.54:-.54,.12);
-        if(k%2===0)play('lead',t+.25,chord[j],.19,.049,j%2?.71:-.61);
-      }
-    }
-    for(const [offset,octave,dur] of [[.06,0,.38],[.63,0,.22],[.88,12,.18],[1.1,0,.32],[1.61,7,.21],[1.86,12,.13]]){
-      play('bass',at+offset,chord[0]+octave,dur,.174,0,.056);
-    }
-    hook[b%8].forEach((key,k)=>{
-      if(!key)return;
-      const t=at+.25*k;
-      play('lead',t,key,.48,.164,.1,.11);
-      play('lead',t+.375,key,.39,.057,-.55,.14);
-      if(b>=8)play('lead',t,key-12,.39,.088,-.18);
-    });
-  }
-
-  // III. Night, 180 BPM. A faster variation of the opening motif and a breakdown
-  // before the panorama, then the main distorted kick returns at the top.
-  const riff=[74,0,81,77,0,76,74,0,70,0,74,77,76,0,72,0];
-  for(let b=0;b<22;b++){
-    const at=64+b*4/3;
-    const root=[26,26,22,24,26,26,29,24][b%8];
-    if([0,8,16].includes(b))play('crash',at,0,2,.22,.21);
-    for(let k=0;k<4;k++){
-      const t=at+k/3;
-      if(b!==7&&b!==15&&b!==21)drums(t,root,true);
-      if(b===21&&k===0)drums(t,26,true);
-      if(k%2===1&&b!==21)play('snare',t,0,.27,.25,-.11);
-      if(b!==21){
-        play('hat',t,0,.13,.073,-.38);
-        play('bass',t+1/6,root+12,.153,.104,0,.04);
-      }
-      if(b>=4&&b!==21){
-        for(let j=0;j<2;j++){
-          const key=riff[(b%2)*8+2*k+j];
-          if(!key)continue;
-          play('rave',t+j/6,key-12,.14,.12,-.43);
-          play('rave',t+j/6+.009,key-5,.14,.083,.43);
-          if(b>=8)play('rave',t+j/6,key,.21,.091);
-          if(b>=16)play('rave',t+j/6+.083,key-24,.079,.13,.25);
-        }
-      } else if(b!==21&&k%2===0) {
-        play('rave',t+1/6,root+36,.13,.17,-.35);
-        play('rave',t+1/6,root+43,.13,.13,.35);
-      }
-    }
-    if(b===7||b===15){
-      for(let i=0;i<16;i++)play('snare',at+i/12,0,.081,.06+i*.013);
-    }
-  }
-  play('crash',92,0,1.86,.24);
-  for(const key of [50,57,62,65,74])play('piano',92,key,2,.106,.1,.54);
-
-  // Noise lifts and accelerating snare rolls link the three tempos.
-  for(const end of [32,64,64+32/3,64+64/3]){
+  function lift(length, end) {
+    record?.({type:'lift',time:end-length,length,seed});
     let lp=0;
-    const size=Math.round((end===32?3:2)*rate);
+    const size=Math.round(length*rate);
     for(let i=0;i<size;i++){
       const j=Math.round(end*rate)-size+i;
       const u=i/size;
       lp+=(noise()-lp)*(.015+.5*u*u*u);
       left[j]+=lp*.22*u;right[j+49]+=lp*.16*u;
     }
-    if(end<=64)for(let k=0;k<16;k++)play('snare',end-2+k/8,0,.115,.014+k*.008);
+  }
+
+  if (events) {
+    // Restore the noise generator at each new sound, including the transitions.
+    for (const event of events) {
+      const {type,time,key,length,volume,pan,release} = event;
+      if (event.seed !== undefined) seed = event.seed;
+      if (type === 'lift') lift(length, time + length);
+      else play(type,time,key,length,volume,pan,release);
+    }
+  } else {
+    // I. Morning, 90 BPM in 3/4. Broken chords under a right-hand melody.
+    const harmony=[
+      [38,45,53,57,62],[34,41,53,58,62],[41,48,53,57,60],[36,43,52,55,60],
+      [31,43,50,58,62],[38,45,53,57,62],[33,40,52,55,61],[33,45,52,57,61],
+      [38,45,53,57,62],[36,43,52,55,60],[34,41,53,58,62],[41,48,53,57,60],
+      [31,43,50,58,62],[33,40,52,57,61],[38,45,53,57,62],[36,43,52,55,60]
+    ];
+    // Melody durations in eighth notes.
+    const theme=[
+      [[69,2],[74,3],[76,1]],[[77,3],[76,1],[74,2]],[[72,2],[69,2],[65,2]],[[67,4],[64,2]],
+      [[65,1],[67,1],[70,2],[74,2]],[[69,3],[65,1],[62,2]],[[64,2],[67,1],[69,1],[73,2]],[[76,4],[73,2]],
+      [[74,2],[81,3],[79,1]],[[79,2],[76,2],[72,2]],[[74,1],[76,1],[77,3],[74,1]],[[72,3],[69,1],[65,2]],
+      [[67,2],[70,2],[74,2]],[[76,1],[74,1],[73,2],[69,2]],[[74,4],[77,2]],[[76,3],[72,2],[67,1]]
+    ];
+    for (let b=0;b<16;b++){
+      const at=b*2, chord=harmony[b];
+      play('piano',at,chord[0],2.65,.18,-.23,.56);
+      [1,2,3,4,3].forEach((index,k)=>{
+        play('piano',at+(k+1)/3+.005*noise(),chord[index],1.53,.087+.014*noise(),-.2,.41);
+      });
+      let pos=0;
+      for (const [note,len] of theme[b]) {
+        const t=at+pos/3+.012;
+        play('piano',t,note,len/3+.77,.234+.018*noise(),.16,.41);
+        if (b>=8) play('strings',t,note,len/3+.31,.066,.38,.28);
+        pos+=len;
+      }
+      for (const [j,idx] of [0,2,3].entries()){
+        play('strings',at,chord[idx],2.56,b<3?.042:.076,[-.25,.4,-.54][j],.53);
+      }
+    }
+
+    // II. Evening, 120 BPM. Syncopated bass and melodic synth-pop in F.
+    const pop=[
+      [34,58,62,65,69],[36,55,60,64,67],[33,57,60,64,69],[38,57,62,65,69],
+      [34,58,62,65,69],[36,55,60,64,67],[41,57,60,65,69],[38,57,62,65,69]
+    ];
+    const hook=[
+      [77,0,77,74,0,72,74,0],[76,0,72,0,0,67,72,76],
+      [0,76,77,76,72,0,69,0],[74,0,0,69,0,72,74,76],
+      [77,0,77,74,0,72,74,0],[79,0,76,0,72,0,67,0],
+      [69,72,77,0,0,76,72,0],[74,0,0,0,69,0,72,76]
+    ];
+    function drums(t,step,drive){
+      const len=drive?1/3:.5;
+      if(drive) play('hard',t,step,.333,.34,0,.033);
+      else play('kick',t,0,.46,.39);
+      play('hat',t+len/2,1,len*.46,drive?.105:.084,.32);
+      play('hat',t+len*.75,0,.072,.041,-.38);
+    }
+    for(let b=0;b<16;b++){
+      const at=32+2*b, chord=pop[b%8];
+      if (b%8===0) play('crash',at,0,1.9,.16,-.18);
+      for(let k=0;k<4;k++){
+        const t=at+.5*k;
+        if (b<15||k===0) drums(t,k,false);
+        if(k%2===1){
+          play('snare',t,0,.37,.31);
+          play('snare',t+.013,0,.25,.21,-.45);
+          play('snare',t+.026,0,.19,.15,.5);
+        }
+        for(let j=1;j<5;j++){
+          play('pad',t+.036,chord[j],.46,.067,j%2?.54:-.54,.12);
+          if(k%2===0)play('lead',t+.25,chord[j],.19,.049,j%2?.71:-.61);
+        }
+      }
+      for(const [offset,octave,dur] of [[.06,0,.38],[.63,0,.22],[.88,12,.18],[1.1,0,.32],[1.61,7,.21],[1.86,12,.13]]){
+        play('bass',at+offset,chord[0]+octave,dur,.174,0,.056);
+      }
+      hook[b%8].forEach((key,k)=>{
+        if(!key)return;
+        const t=at+.25*k;
+        play('lead',t,key,.48,.164,.1,.11);
+        play('lead',t+.375,key,.39,.057,-.55,.14);
+        if(b>=8)play('lead',t,key-12,.39,.088,-.18);
+      });
+    }
+
+    // III. Night, 180 BPM. A faster variation of the opening motif and a breakdown
+    // before the panorama, then the main distorted kick returns at the top.
+    const riff=[74,0,81,77,0,76,74,0,70,0,74,77,76,0,72,0];
+    for(let b=0;b<22;b++){
+      const at=64+b*4/3;
+      const root=[26,26,22,24,26,26,29,24][b%8];
+      if([0,8,16].includes(b))play('crash',at,0,2,.22,.21);
+      for(let k=0;k<4;k++){
+        const t=at+k/3;
+        if(b!==7&&b!==15&&b!==21)drums(t,root,true);
+        if(b===21&&k===0)drums(t,26,true);
+        if(k%2===1&&b!==21)play('snare',t,0,.27,.25,-.11);
+        if(b!==21){
+          play('hat',t,0,.13,.073,-.38);
+          play('bass',t+1/6,root+12,.153,.104,0,.04);
+        }
+        if(b>=4&&b!==21){
+          for(let j=0;j<2;j++){
+            const key=riff[(b%2)*8+2*k+j];
+            if(!key)continue;
+            play('rave',t+j/6,key-12,.14,.12,-.43);
+            play('rave',t+j/6+.009,key-5,.14,.083,.43);
+            if(b>=8)play('rave',t+j/6,key,.21,.091);
+            if(b>=16)play('rave',t+j/6+.083,key-24,.079,.13,.25);
+          }
+        } else if(b!==21&&k%2===0) {
+          play('rave',t+1/6,root+36,.13,.17,-.35);
+          play('rave',t+1/6,root+43,.13,.13,.35);
+        }
+      }
+      if(b===7||b===15){
+        for(let i=0;i<16;i++)play('snare',at+i/12,0,.081,.06+i*.013);
+      }
+    }
+    play('crash',92,0,1.86,.24);
+    for(const key of [50,57,62,65,74])play('piano',92,key,2,.106,.1,.54);
+
+    // Noise lifts and accelerating snare rolls link the three tempos.
+    for(const end of [32,64,64+32/3,64+64/3]){
+      lift(end === 32 ? 3 : 2, end);
+      if(end<=64)for(let k=0;k<16;k++)play('snare',end-2+k/8,0,.115,.014+k*.008);
+    }
   }
 
   // Short stereo room. Use less feedback on the dance sections to keep the kick defined.

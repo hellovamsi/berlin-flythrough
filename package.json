@@ -4,7 +4,10 @@
   "scripts": {
     "bundle": "node bundle.cjs",
     "mp4": "node render.cjs mp4",
-    "gif": "node render.cjs gif"
+    "gif": "node render.cjs gif",
+    "score": "node export-score.cjs json",
+    "score:check": "node export-score.cjs check",
+    "score:wav": "node export-score.cjs wav"
   },
   "devDependencies": {
     "playwright": "^1.51.1"

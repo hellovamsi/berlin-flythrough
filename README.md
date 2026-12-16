@@ -24,6 +24,20 @@ The city changes from sunrise over the Spree to sunset at Rotes Rathaus and a mo
 
 All the sound is synthesized locally in JavaScript. No samples or streaming services are needed.
 
+## Export the music
+
+[score.json](score.json) contains the full arrangement of *Spree Variations*. It lists the tempo, meter and instruments for the flight, followed by one event per line in playback order. The [export script](export-score.cjs) runs on Node.js alone.
+
+| Command | Result |
+| --- | --- |
+| `npm run score` | Regenerates and replaces `score.json` from the composition in `score.js`. |
+| `npm run score:check` | Checks that the JSON is current and compares every sample of both stereo channels against the original synthesis. |
+| `npm run score:wav` | Renders `score.json` to `renders/score.wav` as 44.1 kHz, 16-bit stereo audio. |
+
+To try a variation, copy `score.json` to `my-score.json`, change a note such as `A4` to `C5`, then run `npm run score:wav -- my-score.json`. The output stays local. The browser and video renderer continue to use `score.js`.
+
+Event start, duration and release use seconds. Pitch names use sharps and octave numbers. Pan runs from −1 (left) to 1 (right). The section tempos describe the original performance. To change the timing, edit the event times. Preserve `order` and `seed` to reproduce the original mixing order and synthesized noise.
+
 ## Render a video or GIF
 
 The exporter uses Playwright to draw the scene at fixed time intervals and pipes frames to FFmpeg. The MP4 includes the stereo soundtrack. Clips use the matching part of the score, even if they start mid-phrase. GIFs are silent. Both formats omit the player controls and titles.
