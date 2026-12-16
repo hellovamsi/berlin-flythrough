@@ -29,10 +29,19 @@ input::-moz-range-track{height:3px;background:#ffffff66}input::-moz-range-progre
 #music[aria-pressed=true] .muted,#music[aria-pressed=false] .waves{display:none}
 #music[aria-busy=true]{animation:pulse .6s ease infinite alternate}
 @keyframes pulse{to{opacity:.35}}
+#places[hidden]{display:none}
+#places[aria-pressed=true]{color:#ffcf77}
+#places svg{fill:none;stroke:currentColor;stroke-width:1.75}
+#names span{position:absolute;transform:translate(-50%,-100%);font-size:clamp(11px,1vw,17px);font-weight:500;line-height:1.25;white-space:nowrap;letter-spacing:.01em;color:#fffbef;padding:4px 9px;border-radius:4px;background:#0d1832df;box-shadow:0 2px 6px #10122540}
+#names span:before,#names span:after{content:'';position:absolute;left:50%;transform:translateX(-50%);background:#ffd287}
+#names span:before{top:100%;height:var(--stem);width:1px}
+#names span:after{top:calc(100% + var(--stem) - 3px);width:6px;height:6px;border-radius:50%;box-shadow:0 0 0 2px #12203970}
 </style></head>
 <body><main>
 <header><svg viewBox="0 0 35 48" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M17.5 0v15M15 12h5m-6 28 1.8-14h3.4L21 40M0 41h35M8 46h19M4 35h5m16 0h6"/><circle cx="17.5" cy="20" r="6"/><path d="M12 21h11"/></svg><span>BERLIN</span>
+<button id="places" aria-label="Landmark names" aria-pressed="true" title="Toggle landmark names (L)" hidden><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg></button>
 <button id="hide" title="Hide titles and controls (H) · Click to restore" aria-label="Hide titles and controls"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65"><path d="M1 12Q12 -4 23 12 12 28 1 12Z"/><circle cx="12" cy="12" r="3.6"/></svg></button></header>
+<div id="names" hidden></div>
 <div id="label"><div id="counter"></div><h1 id="location"></h1></div>
 <footer><button id="toggle" title="Play or pause (Space)"></button>
 <div id="track"><input type="range" min="0" max="94" value="0" step=".01" id="seek" aria-label="Flight time"></div>
@@ -45,4 +54,5 @@ input::-moz-range-track{height:3px;background:#ffffff66}input::-moz-range-progre
 <script src="lighting.js"></script>
 <script src="score.js"></script>
 <script src="player.js"></script>
+<script src="landmarks.js"></script>
 <script src="flight.js"></script></body></html>

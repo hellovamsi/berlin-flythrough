@@ -12,6 +12,24 @@ The player starts muted. Click the speaker or press **M** to enable the score. I
 
 To save everything as one offline HTML file, run `npm run bundle` with Node.js. Open `renders/index.html` to play that edition.
 
+## Find the landmarks
+
+Jump to the last chapter at **1:14**. The camera turns clockwise above the Fernsehturm. Press **L** or click the map pin to switch the landmark names on or off. The video and GIF show the city without labels.
+
+The coordinates of the [Fernsehturm](https://en.wikipedia.org/wiki/Fernsehturm_Berlin) and nearby landmarks informed the viewing directions. The model compresses distance, enlarges some silhouettes and simplifies streets so the landmarks read at night. The models and lighting use code throughout.
+
+| Flight time | Direction | What to look for |
+| --- | --- | --- |
+| 1:14–1:16 | Southwest to west | The [paired domes of Gendarmenmarkt](https://www.visitberlin.de/en/gendarmenmarkt) frame the Konzerthaus. Behind them are the stepped towers and tent roof of [Potsdamer Platz](https://www.visitberlin.de/en/potsdamer-platz). |
+| 1:16–1:18 | West to northwest | Follow Unter den Linden to the [Brandenburg Gate and Reichstag dome](https://www.visitberlin.de/en/government-district/map). The [Victory Column](https://www.berlin.de/sehenswuerdigkeiten/3560160-3558930-siegessaeule.html) stands farther along the avenue. Across the river, look for the intersecting glass halls of [Hauptbahnhof](https://www.visitberlin.de/de/berlin-hauptbahnhof). |
+| 1:18–1:20 | Northwest | The [Bode-Museum](https://www.preussischer-kulturbesitz.de/en/newsroom/media-library/bilder/image-detail/article/2019/06/27/museumsinsel-20-jahre-welterbe.html) rounds off the tip of Museum Island. Look beyond the Spree for the gold ribs of the [New Synagogue](https://www.visitberlin.de/en/neue-synagoge-berlin-centrum-judaicum). |
+| 1:20–1:23 | North | Look for the [Zionskirche](https://www.visitberlin.de/de/zionskirche) spire, [Volksbühne](https://de.wikipedia.org/wiki/Rosa-Luxemburg-Platz) portico, [Kulturbrauerei](https://www.visitberlin.de/de/kulturbrauerei) chimney and [Prenzlauer Berg water towers](https://www.bwb.de/de/unternehmensgeschichte.php). |
+| 1:23–1:26 | Northeast to east | The blue Park Inn overlooks [Alexanderplatz](https://commons.wikimedia.org/wiki/File:Berlin_-_view_from_Fernsehturm_to_Alexanderplatz.jpg). The World Clock, [Haus des Lehrers and congress hall](https://www.staedte-fotos.de/bild/Deutschland~Berlin~Stadtansichten/57050/berlin-mitte-vom-fernsehturm-aus-gesehen-im.html) lead into [Karl-Marx-Allee and Frankfurter Tor](https://www.visitberlin.de/en/event/karl-marx-allee). |
+| 1:26–1:29 | East to southeast | The [arena](https://en.wikipedia.org/wiki/Uber_Arena) and [EDGE East Side](https://en.wikipedia.org/wiki/Edge_East_Side_Tower) overlook the Spree. Look for Oberbaumbrücke again, now outlined by lights. The colorful strip along the bank is inspired by the [East Side Gallery](https://www.visitberlin.de/en/east-side-gallery). |
+| 1:29–1:32 | South | See the brick tower of the [Märkisches Museum](https://en.wikipedia.org/wiki/M%C3%A4rkisches_Museum), the [zigzag plan of the Jewish Museum](https://www.jmberlin.de/en/libeskind-building) and the curved terminal and runways of [Tempelhofer Feld](https://www.tempelhoferfeld.de/en/service-infos/plan-your-visit/). |
+| 1:32–1:34 | Southwest | Gendarmenmarkt returns as the camera completes its full turn. |
+
+
 ## Light and music
 
 The city changes from sunrise over the Spree to sunset at Rotes Rathaus and a moonlit panorama. The original instrumental score follows the same timeline.
@@ -90,6 +108,7 @@ Repeating the same command replaces that output. Git ignores the entire `renders
 
 - `flight.js` builds the city and animates the camera. The `keys` array sets camera position, yaw, pitch, field of view and roll over time.
 - `index.html` contains the player layout and styles.
+- `landmarks.js` reserves sight lines, builds the landmark models and projects the optional names into the panorama.
 - `lighting.js` controls the sky palette, sun, moonlight and city lamps. The sky and water shaders live in `flight.js`.
 - `score.js` defines the instruments and arrangement. `player.js` synchronizes the browser audio to playback and seeking.
 - `render.cjs` sets the output dimensions, frame rates and encoding options.

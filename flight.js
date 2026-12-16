@@ -76,14 +76,14 @@ function bake(){
  groups.clear();
 }
 const box=(g,c,x,y,z,w,h,d,a=0,m)=>put(g,cube,c,x,y,z,w,h,d,a,m);
-function cyl(g,c,x,y,z,r,h,top=r,n=16,a=0){
+function cyl(g,c,x,y,z,r,h,top=r,n=16,a=0,mat=clay){
  let k=n+'/'+(top/r).toFixed(4);
  let geo=cylinders[k]??=new T.CylinderGeometry(top/r,1,1,n);
- put(g,geo,c,x,y,z,r,h,r,a);
+ put(g,geo,c,x,y,z,r,h,r,a,mat);
 }
-function rod(g,c,A,B,w,d=w){
+function rod(g,c,A,B,w,d=w,mat=clay){
  let dir=B.clone().sub(A),p=A.clone().lerp(B,.5),l=dir.length();
- put(g,cube,c,p.x,p.y,p.z,w,l,d,0,clay,new T.Quaternion().setFromUnitVectors(V(0,1,0),dir.normalize()));
+ put(g,cube,c,p.x,p.y,p.z,w,l,d,0,mat,new T.Quaternion().setFromUnitVectors(V(0,1,0),dir.normalize()));
 }
 function ring(g,c,x,y,z,r,w,h,n=32){cyl(g,c,x,y,z,r+w,h,r+w,n)}
 function arch(g,c,x,y,z,w,h,d,outline=false){
@@ -454,6 +454,7 @@ const walls=[0xffe7be,0xe29b77,0xffd98e,0xffdfbb,0xefe4d4,0xf5c49e,0xe8a68b,0xfc
 const lots=[];
 function block(g,x,z,w,d,h,detail=true,c=pick(walls),roof=pick(roofs)){
  let center=g.localToWorld(V(x,0,z));
+ if(reservedSite(center.x,center.z,w/2,d/2))return;
  lots.push([center.x,center.z,w/2,d/2]);
  box(g,c,x,h*.5-.15,z,w,h+.7,d,0,windows);
  box(g,roof,x,h+.68,z,w+.5,1.33,d+.5);
@@ -526,8 +527,8 @@ function church(x,z,twins){
  cyl(g,patina,X,59,19,7.47,31,.38,8);
  put(g,ball,gold,X,75,19,.82,.82,.82)
  }}
-church(322,177,true);church(318,-103,false);church(-560,-400,true);church(870,-690,false);
-for(let [x,z,w,d,h] of [[636,-347,41,33,115],[745,-148,43,27,84],[230,-269,75,54,32],[877,440,44,43,36],[1140,506,46,46,81],[-1140,490,40,52,115],[-1080,597,59,52,88],[1660,852,49,47,94]])block(world,x,z,w,d,h,true,0xa5c7d4,0x506178);
+church(322,177,true);church(318,-103,false);church(-560,-475,true);
+for(let [x,z,w,d,h] of [[230,-269,75,54,32],[877,440,44,43,36],[-1140,490,40,52,115],[-1080,597,59,52,88],[1660,852,49,47,94]])block(world,x,z,w,d,h,true,0xa5c7d4,0x506178);
 for(let s of [-1,1]){
  for(let j=-11;j<=10;j++){
  let z=j*41,x=s*(122+rand()*12),[X,Z]=atBridge(x,z);
@@ -549,7 +550,7 @@ for(let j=0;j<9;j++)block(world,-280,135-j*45,43,42,19+rand()*11);
 for(let j=0;j<6;j++)block(world,563,-15+j*42,48,41,23+rand()*12);
 for(let i=-21;i<=21;i++)for(let j=-21;j<=21;j++){
  let d=hypot(i,j),x=330+i*151+42*sin(j*.64),z=j*140+38*sin(i*.5);
- if(d>22)continue;
+ if(d>22||reservedSite(x,z,24))continue;
  let a=.22*sin(j*.6)+.19*cos(i*.7),near=d<9;
  if((x>-301&&x<613&&z>-322&&z<258)||nearWater(x,z,70))continue;
  if(x>520&&x<1400&&Math.abs((x-920)*.6-(z-650)*.8)<196)continue;
@@ -581,7 +582,7 @@ for(let [x,z,X,Z] of sideStreets){
  let n=Math.ceil(hypot(X-x,Z-z)/9);
  for(let i=0;i<n;i++){
  let u=(i+.5)/n,a=x+(X-x)*u,b=z+(Z-z)*u;
- if(!nearWater(a,b,13)&&!occupied(a,b,4)){
+ if(!nearWater(a,b,13)&&!occupied(a,b,4)&&!reservedSite(a,b,5)){
  box(world,0x897878,a,-.07,b,12,.54,9.3,atan2(X-x,Z-z));
  box(world,stone,a,.21,b,.19,.02,3.8,atan2(X-x,Z-z));
  lots.push([a,b,6,6])
@@ -596,7 +597,7 @@ for(let j=-35;j<=35;j++)for(let i=-38;i<=37;i++){
 }
 for(let i=0;i<2300;i++){
  let x=rand()*2550-900,z=rand()*1880-843;
- if(occupied(x,z,8)||inPlaza(x,z,6)||nearWater(x,z,18))continue;
+ if(reservedSite(x,z,19)||occupied(x,z,8)||inPlaza(x,z,6)||nearWater(x,z,18))continue;
  let s=8+rand()*22;
  cyl(world,pick([0x829e50,0x97ac50,0x9bad57,0x889f48]),x,-.21,z,s,.58,s,9);
  for(let j=0;j<5;j++){
@@ -631,6 +632,9 @@ for(let i=0;i<24;i++){
  box(tv,0x794833,43*sin(a),1.04,43*cos(a),4.5,.18,1.51,a)
 }
 
+
+const skyline=buildBerlin();
+const showLandmarks=panoramaGuide(skyline,camera);
 
 // Consolidate stationary scenery by district to keep draw calls low.
 const buckets=new Map();
@@ -673,8 +677,11 @@ const keys=[
  [62,441,200,-127,80,10,59,-1],[64,456,234,-102,41,-16,62,0],
  [66,486,267,-96,0,3,61,1],[69,508,328,-122,-60,11,60,1],
  [71,501,362,-143,-116,1,59,0],[73,489,382,-138,-129,-18,56,0],
- [74,485,386,-135,-124,-18.5,54,0],[76,485,386,-135,-104,-18.5,54,0],
- [92,485,386,-135,216,-18.5,54,0],[94,485,386,-135,236,-18.5,54,0]];
+ [74,485,386,-135,-124,-20,47,0],[76,485,386,-135,-104,-17.5,49,0],
+ [78,485,386,-135,-64,-16,49,0],[81,485,386,-135,-4,-22,46,0],
+ [84,485,386,-135,56,-29,49,0],[86.5,485,386,-135,106,-23,48,0],
+ [89,485,386,-135,156,-24,49,0],
+ [92,485,386,-135,216,-20,47,0],[94,485,386,-135,236,-20,47,0]];
 const duration=94;
 function sample(t){
  let i=1;while(i<keys.length-1&&keys[i][0]<t)i++;
@@ -701,7 +708,7 @@ function draw(t){
  camera.fov=Math.min(91,2*Math.atan(Math.tan(fov*deg/2)*Math.max(1,1.35/camera.aspect))/deg);
  camera.near=Math.max(1.15,y*.024);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  let high=T.MathUtils.smoothstep(y,130,380);
- scene.fog.density=.00098-.00044*high;
+ scene.fog.density=.00098-.000485*high;
  train.position.x=-25+10.2*t;train.visible=t<14;
  for(let [b,l,r] of [[ferry,-25,64+3.1*t],[boat2,32,-93-3.54*t]]){
  let p=atBridge(l,r);b.position.set(p[0],sin(t*1.6)*.063,p[1])}
@@ -735,6 +742,7 @@ function seek(t,continuous=false){
  now=Math.max(0,Math.min(t,duration));
  if(!continuous)music.sync();
  draw(now);
+ showLandmarks(now);
  let id=chapters.findLastIndex(([s])=>s<=now);
  if(chapter!==id){chapter=id;$('location').textContent=chapters[id][1];$('counter').textContent='0'+(id+1)+'   /   05';$('label').getAnimations().forEach(a=>a.cancel());if(playing&&t>0)$('label').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0px)'}],{duration:570})}
  $('time').textContent=clock(now)+' / 1:34';$('seek').value=now;
@@ -758,6 +766,7 @@ $('hide').onclick=clean;renderer.domElement.onclick=()=>document.body.classList.
 addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();toggle()}
  if(e.code==='KeyH')clean();
+ if(e.code==='KeyL'&&!e.repeat&&now>=74)$('places').click();
  if(e.code==='KeyM'&&!e.repeat)$('music').click();
  if(e.code==='KeyF')$('full').click();
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(now+(e.key==='ArrowLeft'?-5:5))}
