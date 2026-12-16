@@ -2,6 +2,7 @@
   "name": "berlin-flythrough",
   "private": true,
   "scripts": {
+    "bundle": "node bundle.cjs",
     "mp4": "node render.cjs mp4",
     "gif": "node render.cjs gif"
   },

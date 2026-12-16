@@ -25,6 +25,10 @@ input::-moz-range-track{height:3px;background:#ffffff66}input::-moz-range-progre
 .mark{position:absolute;transform:translateX(-50%);width:15px;height:27px}
 .mark:after{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}
 @media(max-width:600px){#time{font-size:10px}#counter{font-size:10px}#label{bottom:calc(5% + 46px)}}
+#music svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#music[aria-pressed=true] .muted,#music[aria-pressed=false] .waves{display:none}
+#music[aria-busy=true]{animation:pulse .6s ease infinite alternate}
+@keyframes pulse{to{opacity:.35}}
 </style></head>
 <body><main>
 <header><svg viewBox="0 0 35 48" fill="none" stroke="currentColor" stroke-width="1.85"><path d="M17.5 0v15M15 12h5m-6 28 1.8-14h3.4L21 40M0 41h35M8 46h19M4 35h5m16 0h6"/><circle cx="17.5" cy="20" r="6"/><path d="M12 21h11"/></svg><span>BERLIN</span>
@@ -32,7 +36,13 @@ input::-moz-range-track{height:3px;background:#ffffff66}input::-moz-range-progre
 <div id="label"><div id="counter"></div><h1 id="location"></h1></div>
 <footer><button id="toggle" title="Play or pause (Space)"></button>
 <div id="track"><input type="range" min="0" max="94" value="0" step=".01" id="seek" aria-label="Flight time"></div>
-<span id="time"></span><button id="full" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></footer>
+<span id="time"></span>
+<button id="music" aria-label="Music" aria-pressed="false">
+<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="muted" d="M16 10l5 5m0-5-5 5"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+</button><button id="full" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></footer>
 </main>
 <script src="vendor/three.min.js"></script>
+<script src="lighting.js"></script>
+<script src="score.js"></script>
+<script src="player.js"></script>
 <script src="flight.js"></script></body></html>
